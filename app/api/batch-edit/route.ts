@@ -25,7 +25,11 @@ function checkRateLimit(ip: string): boolean {
 }
 
 export async function POST(request: NextRequest) {
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  const ip =
+    request.headers.get('cf-connecting-ip') ||
+    request.headers.get('x-real-ip') ||
+    (request.headers.get('x-forwarded-for') ?? '').split(',')[0].trim() ||
+    'unknown';
 
   if (!checkRateLimit(ip)) {
     return NextResponse.json(

@@ -17,7 +17,7 @@ const EXAMPLE_COMMANDS = [
   'Add transition words between paragraphs',
 ];
 
-export default function BatchEditPanel({ document }: BatchEditPanelProps) {
+export default function BatchEditPanel({ document: uploadedDoc }: BatchEditPanelProps) {
   const [command, setCommand] = useState('');
   const [result, setResult] = useState<BatchEditResponse | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -35,7 +35,7 @@ export default function BatchEditPanel({ document }: BatchEditPanelProps) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          documentText: document.content,
+          documentText: uploadedDoc.content,
           command: command.trim(),
         }),
       });
@@ -66,9 +66,9 @@ export default function BatchEditPanel({ document }: BatchEditPanelProps) {
     if (!result?.editedText) return;
     const blob = new Blob([result.editedText], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
-    const a = window.document.createElement('a');
+    const a = document.createElement('a');
     a.href = url;
-    a.download = `edited-${document.fileName.replace(/\.[^.]+$/, '')}.txt`;
+    a.download = `edited-${uploadedDoc.fileName.replace(/\.[^.]+$/, '')}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -78,15 +78,15 @@ export default function BatchEditPanel({ document }: BatchEditPanelProps) {
       {/* Document Stats */}
       <div className="grid grid-cols-3 gap-4">
         <div className="bg-gray-50 rounded-lg p-3 text-center">
-          <p className="text-2xl font-bold text-gray-900">{document.wordCount.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-gray-900">{uploadedDoc.wordCount.toLocaleString()}</p>
           <p className="text-xs text-gray-500 mt-1">Words</p>
         </div>
         <div className="bg-gray-50 rounded-lg p-3 text-center">
-          <p className="text-2xl font-bold text-gray-900">{document.content.length.toLocaleString()}</p>
+          <p className="text-2xl font-bold text-gray-900">{uploadedDoc.content.length.toLocaleString()}</p>
           <p className="text-xs text-gray-500 mt-1">Characters</p>
         </div>
         <div className="bg-gray-50 rounded-lg p-3 text-center">
-          <p className="text-2xl font-bold text-gray-900 uppercase">{document.fileType}</p>
+          <p className="text-2xl font-bold text-gray-900 uppercase">{uploadedDoc.fileType}</p>
           <p className="text-xs text-gray-500 mt-1">Format</p>
         </div>
       </div>
